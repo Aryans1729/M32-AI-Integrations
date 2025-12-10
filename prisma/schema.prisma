@@ -1,0 +1,73 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id          Int       @id @default(autoincrement())
+  pipedriveId Int       @unique
+  name        String
+  ownerId     Int?
+  addTime     DateTime?
+  updateTime  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  contacts    Contact[]
+  deals       Deal[]
+}
+
+model Contact {
+  id          Int          @id @default(autoincrement())
+  pipedriveId Int          @unique
+  name        String?
+  email       String?
+  phone       String?
+  orgId       Int?
+  ownerId     Int?
+  addTime     DateTime?
+  updateTime  DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  organization Organization? @relation(fields: [orgId], references: [id])
+  deals        Deal[]
+}
+
+model Deal {
+  id          Int          @id @default(autoincrement())
+  pipedriveId Int          @unique
+  title       String
+  value       Float?
+  currency    String?
+  status      String?
+  orgId       Int?
+  personId    Int?
+  ownerId     Int?
+  pipelineId  Int?
+  stageId     Int?
+  addTime     DateTime?
+  updateTime  DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  organization Organization? @relation(fields: [orgId], references: [id])
+  contact      Contact?      @relation(fields: [personId], references: [id])
+}
+
+model WebhookEvent {
+  id              Int      @id @default(autoincrement())
+  eventAction     String
+  eventObject     String
+  pipedriveEventId Int?
+  payload         String
+  signatureValid  Boolean?
+  rawHeaders      String?
+  receivedAt      DateTime @default(now())
+}
